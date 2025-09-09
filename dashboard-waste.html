@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health and Sanitation Management System </title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: black;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #f8f9fa;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        /* Navbar styled like the cards */
+        .top-navbar {
+            background: white; /* match card background */
+            color: #2c3e50;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 15px; /* rounded corners like cards */
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1); /* soft shadow like cards */
+            margin-bottom: 30px;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .navbar-left,
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .nav-link {
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 16px;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .nav-link:hover {
+            color: #3b82f6; /* same hover as cards' buttons */
+        }
+
+
+        .dropdown {
+            position: relative;
+        }
+
+        .dropdown-toggle {
+            cursor: pointer;
+        }
+
+        .dropdown-menu {
+                display: none;
+                position: absolute;
+                top: 100%; 
+                left: 0;
+                background: white;
+                min-width: 180px;
+                border-radius: 5px;
+                box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+                padding: 5px 0;
+                z-index: 10;
+        }
+
+        .dropdown-menu a {
+            display: block;
+            padding: 10px;
+            color: black;
+            text-decoration: none;
+        }
+
+        .dropdown-menu a:hover {
+            /* background: #555; */
+            color: blue;
+        }
+
+        .dropdown:hover .dropdown-menu {
+            display: block;
+            
+        }
+
+        .user-name {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .user-icon {
+            font-size: 20px;
+            text-decoration: none;
+            color: #2c3e50;
+            transition: color 0.3s;
+        }
+
+        .user-icon:hover {
+            color: #3b82f6;
+        }
+
+
+        .header {
+            background: white;
+            padding: 25px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .usage-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #6b7280;
+            text-decoration: none;
+            font-size: 18px;
+            transition: color 0.3s;
+        }
+
+        .usage-link:hover {
+            color: #3b82f6;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            /* grid-template-rows: repeat(3, 1fr); */
+            gap: 30px;
+            padding: 40px;
+        }
+
+        .div1 {
+            grid-row: span 3 / span 3;
+        }
+
+        .div2 {
+            grid-row: span 2 / span 2;
+        }
+
+        .div3 {
+            grid-row: span 2 / span 2;
+        }
+
+        .div4 {
+            grid-column: span 2 / span 2;
+            grid-column-start: 2;
+            grid-row-start: 3;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: #2c3e50;
+        }
+
+        /* Toilet Bank Overview */
+        .overview-content {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            margin-top: 15px;
+        }
+
+        .circular-progress {
+            position: relative;
+            width: 150px;
+            height: 150px;
+        }
+
+        .circular-progress svg {
+            transform: rotate(-90deg);
+        }
+
+        .progress-value {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 36px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .usage-stats {
+            flex: 1;
+        }
+
+        .usage-number {
+            font-size: 48px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .usage-label {
+            color: #6b7280;
+            font-size: 16px;
+        }
+
+        .usage-limit {
+            color: #ef4444;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        /* Housekeeping Response Tracker */
+        .response-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .response-btn {
+            flex: 1;
+            padding: 20px;
+            border-radius: 10px;
+            border: none;
+            color: white;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .response-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .btn-resolved {
+            background: #3b82f6;
+        }
+
+        .btn-progress {
+            background: #ef4444;
+        }
+
+        .btn-other {
+            /* background: #60a5fa; */
+            background-color: green;
+        }
+
+        .btn-icon {
+            font-size: 24px;
+        }
+
+        /* Response Table */
+        .response-table {
+            margin-top: 30px;
+        }
+
+        .response-table h3 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th {
+            text-align: left;
+            padding: 10px;
+            color: #6b7280;
+            font-weight: 500;
+            font-size: 14px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: 14px;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-resolved {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-progress {
+            background: #fed7aa;
+            color: #9a3412;
+            white-space: nowrap;
+        }
+
+        .status-pending {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+        /* Real-Time Alerts */
+        .alert-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: #fef2f2;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .alert-icon {
+            width: 40px;
+            height: 40px;
+            background: #ef4444;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+
+        .alert-content {
+            flex: 1;
+        }
+
+        .alert-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 4px;
+        }
+
+        .alert-desc {
+            color: #ef4444;
+            font-size: 14px;
+        }
+
+        /* Active Alerts Table */
+        .alerts-table {
+            margin-top: 25px;
+        }
+
+        .alerts-table h3 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        /* Usage Section */
+        .usage-display {
+            text-align: center;
+            padding: 13px 0;
+        }
+
+        .usage-large {
+            font-size: 48px;
+            font-weight: bold;
+            color: #2c3e50;
+            line-height: 1;
+        }
+
+        /* Usage Section – styled like response buttons */
+        .usage-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            margin-bottom: 20px;
+            /* flex-wrap: wrap; */
+        }
+
+        .usage-btn {
+            flex: 1;
+            padding: 10px;
+            border-radius: 10px;
+            border: none;
+            color: white;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .usage-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .usage-icon {
+            font-size: 24px;
+        }
+
+        /* Match colors like response buttons */
+        .btn-no-water {
+            background: #3b82f6;
+        }
+        .btn-not-clean {
+            background: #ef4444;
+        }
+        .btn-other-usage {
+            background: green;
+        }
+        
+        @media (max-width: 1279px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+            .div1 {
+                grid-row: span 1 / span 1;
+            }
+
+            .div2 {
+                grid-row: span 1 / span 1;
+            }
+
+            .div3 {
+                grid-row: span 1 / span 1;
+            }
+
+            .div4 {
+                grid-column: span 1 / span 1;
+                grid-column-start: 1;
+                grid-row-start: 5;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                padding: 20px;
+            }
+
+            .content {
+                padding: 20px;
+                gap: 20px;
+            }
+
+            .overview-content {
+                flex-direction: column;
+            }
+
+            .response-buttons {
+                flex-direction: column;
+            }
+
+            .usage-large {
+                font-size: 80px;
+            }
+        }
+
+        /* Specific styling for Usage Breakdown card */
+        /* .usage-breakdown {
+            max-width: 100%;
+            margin-top: 30px;
+            padding: 15px; 
+            min-height: 350px;
+            margin-top: 376px;
+        } */
+
+        /* Adjust canvas size inside Usage Breakdown */
+        /* .usage-breakdown canvas {
+            max-width: 220px;
+            max-height: 220px;
+            margin: 0 auto;
+            display: block;
+        } */
+            /* .usage-breakdown {
+                max-width: 100%;
+                margin-top: 30px;
+                padding: 15px;
+                min-height: 350px;
+                margin-top: 376px;
+        }
+
+            .usage-images {
+                display: flex;              
+                justify-content: center;    
+                align-items: center;        
+                gap: 15px;                  
+                flex-wrap: wrap;           
+                margin-top: 20px;
+            }
+
+            .usage-images img {
+                max-width: 45%;  
+                height: auto;
+                object-fit: contain;
+            }
+             */
+
+             .usage-breakdown {
+                max-width: 100%;
+                margin-top: 30px;
+                padding: 15px;
+                min-height: 350px;
+                margin-top: 376px;
+            }
+
+            .usage-images {
+                display: flex;              
+                justify-content: center;    /* dono items center aligned */
+                align-items: flex-start;    /* top align */
+                gap: 40px;                  /* dono ke beech ka space */
+                margin-top: 20px;
+            }
+
+            .usage-item {
+                text-align: center;         /* name hamesha niche center me */
+            }
+
+            .usage-item img {
+                max-width: 150px;   /* image ka size control */
+                height: auto;
+                display: block;
+                margin: 0 auto;
+            }
+
+            .usage-item p {
+            margin-top: 8px;
+                font-size: 14px;
+                font-weight: 500;
+            color: #333;
+}
+
+
+
+        .real-time-alerts {
+            height: 300px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .alert-slider {
+            position: relative;
+            height: 80px; /* space for alert */
+            margin-bottom: 15px;
+        }
+
+        .alert-item {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            opacity: 0;
+            transform: translateX(0);
+            transition: opacity 0.6s ease-in;
+            display: flex;
+            align-items: center;
+        }
+
+        .alert-item.active {
+            opacity: 1; /* fade in */
+        }
+
+        .alert-icon {
+            background: red;
+            color: white;
+            font-weight: bold;
+            padding: 10px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        .view-details-btn {
+            display: inline-block;
+            margin-top: 10px;
+            color: rgb(59, 130, 246);
+            text-decoration: none;
+            font-size: 18px;
+            /* margin-bottom: 20px; */
+            transition: background 0.3s;
+
+        }
+        /* .view-details-btn:hover {
+            background: #050560;
+        } */
+
+        .zone-display {
+            position: relative;
+            width: 100%;
+            /* max-width: 500px; */
+            /* margin: 0 auto; */
+            min-height: auto;
+        }
+
+        .zone-card {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            opacity: 0;
+            transform: translateX(100%); /* start from right */
+            transition: all 0.8s ease-in-out;
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+            margin-bottom: 100px;
+        }
+
+        .zone-card.active {
+            opacity: 1;
+            transform: translateX(0); /* slide into view */
+            margin-bottom: 200px;
+        }
+
+        .text-end{
+            text-align: end;
+        }
+
+        .image-section {
+    display: flex;
+    justify-content: space-between; /* space between images */
+    /* gap: 20px; gap if needed */
+    /* padding: 30px 40px; same padding style as your .content */
+    /* margin-top: 20px; small space from content above */
+}
+
+.dashboard-image {
+    width: 130px; /* 3 images in a row */
+    height: fit-content;
+    border-radius: 12px;
+    object-fit: cover;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+
+    </style>
+</head>
+<body>
+    <!-- Top Navbar -->
+    <div class="top-navbar">
+        <div class="navbar-left">
+            <a href="dashboard.html" class="nav-link">Dashboard-Sanitation </a>
+            <a href="dashboard-waste.html" class="nav-link">Dashboard-Waste Management </a>
+            <div class="dropdown">
+                <a href="#" class="nav-link dropdown-toggle">Sanitation Management ▼</a>
+                <div class="dropdown-menu">
+                    <a href="toilet-bank-overview.html" class="dropdown-item">Toilet Bank Overview</a>
+                    <a href="usage.html" class="dropdown-item">Usage Overview</a>
+                </div>
+            </div>
+            <div class="dropdown">
+                <a href="#" class="nav-link dropdown-toggle">Waste Management ▼</a>
+                <div class="dropdown-menu">
+                    <a href="toilet-bank-overview.html" class="dropdown-item">Waste Bin Bank Overview</a>
+                    <a href="usage.html" class="dropdown-item">Waste Bin Usage Overview</a>
+                </div>
+            </div>
+            
+        </div>
+        <div class="navbar-right">
+            <span class="user-name">Admin</span>
+            <a href="login.html" class="user-icon">👤</a>
+        </div>
+    </div>
+
+    <div class="dashboard-container">
+        <div class="header">
+            <h1>Waste Management System </h1>
+            <a href="#" class="usage-link">
+                Usage
+                <span>›</span>
+            </a>
+        </div>
+
+        <div class="content">
+            <!-- Left Column -->
+            <div class="div1">
+                <!-- Toilet Bank Overview -->
+                <div class="card">
+                    <h2 class="card-title">
+                        <a href="toilet-bank-overview.html" style="color: inherit; text-decoration: none;">
+                            Waste Bin Bank Overview
+                        </a>
+                    </h2>
+                    <p class="card-description">Quick summary of all waste bin  zones and Locations.</p>
+
+
+                    <div class="overview-content">
+                        <div class="circular-progress">
+                            <svg width="150" height="150">
+                                <circle cx="75" cy="75" r="65" stroke="#e5e7eb" stroke-width="15" fill="none"></circle>
+                                <circle cx="75" cy="75" r="65" stroke="#ef4444" stroke-width="15" fill="none"
+                                        stroke-dasharray="408.4" stroke-dashoffset="245" stroke-linecap="round"></circle>
+                            </svg>
+                            <div class="progress-value">45%</div>
+                        </div>
+                        <div class="usage-stats">
+                            <div class="usage-label">Waste Bin Usages</div>
+                            <div class="usage-number">126</div>
+                            <div class="usage-limit">Over flowing</div>
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <a href="toilet-bank-overview.html" class="view-details-btn">
+                            View Details →
+                        </a> 
+                    </div>
+                    
+                </div>
+
+                <!-- Housekeeping Response Tracker -->
+                <div class="card" style="margin-top: 30px;">
+                    <h2 class="card-title">Housekeeping Response Tracker</h2>
+                    <div class="response-buttons">
+                        <button class="response-btn btn-resolved">
+                            <span class="btn-icon">✓</span>
+                            <span>Resolved</span>
+                        </button>
+                        <button class="response-btn btn-progress">
+                            <span class="btn-icon">⏱</span>
+                            <span>In Progress</span>
+                        </button>
+                        <button class="response-btn btn-other">
+                            <span class="btn-icon">☰</span>
+                            <span>Other</span>
+                        </button>
+                    </div>
+
+                    <div class="response-table">
+                        <h3>Housekeeping Response Tracker</h3>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th></th>
+                                    <th>Status</th>
+                                    <th>Time Reported</th>
+                                    <th>Response Time</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Wet Waste</td>
+                                    <td>QR Code</td>
+                                    <td><span class="status-badge status-resolved">Resolved</span></td>
+                                    <td>11:20 AM</td>
+                                    <td>8 min</td>
+                                </tr>
+                                <tr>
+                                    <td>Dry Waste</td>
+                                    <td>Buzzer</td>
+                                    <td><span class="status-badge status-progress">In Progress</span></td>
+                                    <td>11:05 AM</td>
+                                    <td>20 min</td>
+                                </tr>
+                                <tr>
+                                    <td>Dry Waste</td>
+                                    <td>QR Code</td>
+                                    <td><span class="status-badge status-pending">Pending</span></td>
+                                    <td>10:45 AM</td>
+                                    <td>10:45 AM</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Middle Column -->
+            <div class="div2">
+                <!-- Real-Time Alerts -->
+                <div class="card" style="overflow: hidden;">
+                    <h2 class="card-title">Real-Time Alerts</h2>
+                    <!-- Sliding Alerts -->
+                    <div class="alert-slider">
+                        <div class="alert-slider">
+                            <div class="alert-item active">
+                                <div class="alert-icon">!</div>
+                                <div class="alert-content">
+                                    <div class="alert-title">Location A </div>
+                                    <div class="alert-desc">Usage limit exceeded 12m</div>
+                                </div>
+                            </div>
+
+                            <div class="alert-item">
+                                <div class="alert-icon">!</div>
+                                <div class="alert-content">
+                                    <div class="alert-title">Location B </div>
+                                    <div class="alert-desc">User Complaint</div>
+                                </div>
+                            </div>
+
+                            <div class="alert-item">
+                                <div class="alert-icon">!</div>
+                                <div class="alert-content">
+                                    <div class="alert-title">Location C </div>
+                                    <div class="alert-desc">In Progress</div>
+                                </div>
+                            </div>
+
+                            <div class="alert-item">
+                                <div class="alert-icon">!</div>
+                                <div class="alert-content">
+                                    <div class="alert-title">Location D </div>
+                                    <div class="alert-desc">Resolved</div>
+                                </div>
+                            </div>
+
+                            <div class="alert-item">
+                                <div class="alert-icon">!</div>
+                                <div class="alert-content">
+                                    <div class="alert-title">Location E </div>
+                                    <div class="alert-desc">User Complaint</div>
+                                </div>
+                            </div>
+
+                            <div class="alert-item">
+                                <div class="alert-icon">!</div>
+                                <div class="alert-content">
+                                    <div class="alert-title">Location F </div>
+                                    <div class="alert-desc">In Progress</div>
+                                </div>
+                            </div>
+
+                            <div class="alert-item">
+                                <div class="alert-icon">!</div>
+                                <div class="alert-content">
+                                    <div class="alert-title">Location G </div>
+                                    <div class="alert-desc">User Complaint</div>
+                                </div>
+                            </div>
+
+                            <div class="alert-item">
+                                <div class="alert-icon">!</div>
+                                <div class="alert-content">
+                                    <div class="alert-title">Location H </div>
+                                    <div class="alert-desc">Resolved</div>
+                                </div>
+                            </div>
+
+                            <div class="alert-item">
+                                <div class="alert-icon">!</div>
+                                <div class="alert-content">
+                                    <div class="alert-title">Location I </div>
+                                    <div class="alert-desc">User Complaint</div>
+                                </div>
+                            </div>
+
+                            <div class="alert-item">
+                                <div class="alert-icon">!</div>
+                                <div class="alert-content">
+                                    <div class="alert-title">Location J </div>
+                                    <div class="alert-desc">In Progress</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+ 
+                    <div class="alerts-table">
+                        <h3>Active Alerts</h3>
+                        <div style="white-space: nowrap; overflow-x: auto;">
+                            <table class="table" >
+                            <thead>
+                                <tr>
+                                    <th>Toilet Bank</th>
+                                    <th>Alert Type</th>
+                                    <th>Time</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Location B </td>
+                                    <td>User Complaint</td>
+                                    <td>11:15 AM</td>
+                                </tr>
+                                <tr>
+                                    <td>Location C </td>
+                                    <td>In Progress</td>
+                                    <td>11:05 AM</td>
+                                </tr>
+                                <tr>
+                                    <td>Location A </td>
+                                    <td>User Complaint</td>
+                                    <td>10:50 AM</td>
+                                </tr>
+                                <tr>
+                                    <td>Location D </td>
+                                    <td>Resolved</td>
+                                    <td>10:45 AM</td>
+                                </tr>
+                                <tr>
+                                    <td>Location E </td>
+                                    <td>User Complaint</td>
+                                    <td>10:30 AM</td>
+                                </tr>
+                                <tr>
+                                    <td>Location F </td>
+                                    <td>In Progress</td>
+                                    <td>10:20 AM</td>
+                                </tr>
+                                <tr>
+                                    <td>Location G </td>
+                                    <td>User Complaint</td>
+                                    <td>10:10 AM</td>
+                                </tr>
+                                <tr>
+                                    <td>Location H </td>
+                                    <td>Resolved</td>
+                                    <td>10:00 AM</td>
+                                </tr>
+                                <tr>
+                                    <td>Location I </td>
+                                    <td>User Complaint</td>
+                                    <td>09:50 AM</td>
+                                </tr>
+                                <tr>
+                                    <td>Location J </td>
+                                    <td>In Progress</td>
+                                    <td>09:45 AM</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="div3">
+                <!-- Usage Section -->
+                <div class="zone-display" id="zone-display">
+                    <!-- JS will dynamically insert the zone card here -->
+                </div>
+                <!-- Usage Pie Chart -->
+                <div class="card usage-breakdown">
+                    <h2 class="card-title">Usage Breakdown</h2>
+                    <!-- <canvas id="usagePieChart" width="250" height="250"></canvas> -->
+                    <div class="usage-images">
+                        <div class="usage-item">
+                            <img src="images/dustbin-blue.png" alt="Wet Waste">
+                            <p>Wet Waste</p>
+                        </div>
+                        <div class="usage-item">
+                            <img src="images/dustbin-green.png" alt="Dry Waste" style="max: width 150px;">
+                            <p>Dry Waste</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="div4 image-section">
+                <img src="images/buzzer-blue.png" alt="Image 1" class="dashboard-image">
+                <img src="images/buzzer-red.png" alt="Image 2" class="dashboard-image">
+                <img src="images/buzzer-green.png" alt="Image 3" class="dashboard-image">
+                <img src="images/camera1.jpeg" alt="Image 4" class="dashboard-image">
+                <img src="images/buzzer1.jpeg" alt="Image 5" class="dashboard-image">
+            </div>
+            
+
+
+        </div>
+    </div>
+
+    
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+
+
+    <script>
+        // Initialize dashboard functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate circular progress on load
+            const circle = document.querySelector('.circular-progress circle:last-child');
+            if (circle) {
+                setTimeout(() => {
+                    circle.style.transition = 'stroke-dashoffset 1s ease-in-out';
+                }, 100);
+            }
+
+            // Handle response tracker buttons
+            const responseButtons = document.querySelectorAll('.response-btn');
+            responseButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const type = this.textContent.trim();
+                    console.log(`Response tracker: ${type}`);
+                    // Add animation feedback
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 200);
+                });
+            });
+
+            // Handle usage report buttons
+            const usageButtons = document.querySelectorAll('.usage-btn');
+            usageButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const issue = this.textContent.trim();
+                    alert(`Reporting issue: ${issue}\nThis would send a notification to maintenance.`);
+                    
+                    // Simulate adding new alert
+                    addNewAlert(issue);
+                });
+            });
+
+            // Function to add new alert (simulation)
+            function addNewAlert(alertType) {
+                const alertsTableBody = document.querySelector('.alerts-table tbody');
+                if (alertsTableBody) {
+                    const newRow = document.createElement('tr');
+                    const currentTime = new Date().toLocaleTimeString('en-US', { 
+                        hour: '2-digit', 
+                        minute: '2-digit' 
+                    });
+                    
+                    newRow.innerHTML = `
+                        <td>Location D </td>
+                        <td>${alertType}</td>
+                        <td>${currentTime}</td>
+                    `;
+                    
+                    // Add fade-in animation
+                    newRow.style.opacity = '0';
+                    alertsTableBody.insertBefore(newRow, alertsTableBody.firstChild);
+                    setTimeout(() => {
+                        newRow.style.transition = 'opacity 0.5s';
+                        newRow.style.opacity = '1';
+                    }, 10);
+                    
+                    // Remove oldest alert if more than 3
+                    if (alertsTableBody.children.length > 3) {
+                        alertsTableBody.removeChild(alertsTableBody.lastChild);
+                    }
+                }
+            }
+
+            // Simulate real-time updates
+            setInterval(() => {
+                // Update usage count
+                const usageNumber = document.querySelector('.usage-large');
+                if (usageNumber) {
+                    const currentValue = parseInt(usageNumber.textContent);
+                    const change = Math.floor(Math.random() * 3) - 1; // -1, 0, or 1
+                    const newValue = Math.max(0, currentValue + change);
+                    usageNumber.textContent = newValue;
+                }
+
+                // Update toilet usage count
+                const toiletUsage = document.querySelector('.usage-number');
+                if (toiletUsage) {
+                    const currentValue = parseInt(toiletUsage.textContent);
+                    const change = Math.floor(Math.random() * 2); // 0 or 1
+                    toiletUsage.textContent = currentValue + change;
+                }
+            }, 10000); // Update every 10 seconds
+
+            // Handle usage link
+            document.querySelector('.usage-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                // Scroll to usage section
+                document.querySelector('.card:last-child').scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'start' 
+                });
+            });
+
+            // Demo Pie Chart for Usage
+
+            let usagePieChart; // global chart variable
+
+            // function createUsagePieChart() {
+            //     const ctx = document.getElementById('usagePieChart').getContext('2d');
+
+            //     if (usagePieChart) usagePieChart.destroy();
+
+            //     usagePieChart = new Chart(ctx, {
+            //         type: 'pie',
+            //         data: {
+            //             labels: ['No Water', 'Location Not Clean', 'Other'],
+            //             datasets: [{
+            //                 data: [35, 45, 20],
+            //                 // backgroundColor: ['#3b82f6', '#ef4444', '#60a5fa'],
+            //                 backgroundColor: ['#3b82f6', '#ef4444', '#000000'],
+
+            //                 borderWidth: 2,
+            //                 borderColor: "#fff"
+            //             }]
+            //         },
+            //         options: {
+            //             responsive: true,
+            //             animation: {
+            //                 animateRotate: true,
+            //                 animateScale: true,
+            //                 duration: 1500
+            //             },
+            //             plugins: {
+            //                 legend: {
+            //                     display: true,
+            //                     position: 'bottom',
+            //                     align: 'left',
+            //                     labels: {
+            //                         font: { size: 9 },
+            //                         boxWidth: 15,
+            //                         padding: 8,
+            //                         usePointStyle: true,
+            //                         color: '#2c3e50'
+            //                     }
+            //                 },
+            //                 tooltip: { enabled: true },
+            //                 title: {
+            //                     display: true,
+            //                     text: 'Location Issue Distribution'
+            //                 }
+            //             }
+            //         }
+            //     });
+            // }
+
+            function createUsagePieChart() {
+            const ctx = document.getElementById('usagePieChart').getContext('2d');
+
+            if (usagePieChart) usagePieChart.destroy();
+
+            usagePieChart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['No Water', 'Location Not Clean', 'Other'],
+                    datasets: [{
+                        data: [35, 45, 20],
+                        backgroundColor: ['#3b82f6', '#ef4444', '#008000'],
+                        borderWidth: 2,
+                        borderColor: "#fff"
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    animation: {
+                        animateRotate: true,
+                        animateScale: true,
+                        duration: 1500
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom',
+                            align: 'left',
+                            labels: {
+                                font: { size: 9 },
+                                boxWidth: 15,
+                                padding: 8,
+                                usePointStyle: true,
+                                color: '#2c3e50'
+                            }
+                        },
+                    tooltip: { 
+                        enabled: true 
+                    },
+                    title: {
+                        display: true,
+                        text: 'Location Issue Distribution'
+                    },
+                    datalabels: {
+                        color: '#fff',
+                        font: {
+                            weight: 'bold',
+                            size: 14
+                    },
+                    formatter: (value,ctx) => {
+                        let sum = 0;
+                        let dataArr = ctx.chart.data.datasets[0].data;
+                        dataArr.forEach(data => {
+                            sum += data;
+                        });
+
+                        let percentage = (value * 100 /sum).toFixed(1) + "%";
+                        return percentage
+                    } 
+                    
+                    
+                }
+            }
+        },
+        plugins: [ChartDataLabels] // activate plugin
+    });
+}
+
+
+
+
+            let usageChart = null;
+
+            // Observer to detect when card is in view
+            const usageCard = document.querySelector('.usage-breakdown');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        // Destroy old chart if it exists
+                        if (usageChart) {
+                            usageChart.destroy();
+                        }
+                        // Create fresh chart
+                        usageChart = createUsagePieChart();
+                    }
+                });
+            }, { threshold: 0.5 }); // 50% visible
+
+            observer.observe(usageCard);
+
+
+            // Add hover effects for table rows
+            const tableRows = document.querySelectorAll('.table tbody tr');
+            tableRows.forEach(row => {
+                row.addEventListener('mouseenter', function() {
+                    this.style.backgroundColor = '#f9fafb';
+                });
+                row.addEventListener('mouseleave', function() {
+                    this.style.backgroundColor = '';
+                });
+            });
+            let currentIndex = 0;
+            const alerts = document.querySelectorAll(".alert-slider .alert-item");
+
+            function showNextAlert() {
+                alerts[currentIndex].classList.remove("active");
+                currentIndex = (currentIndex + 1) % alerts.length;
+                alerts[currentIndex].classList.add("active");
+            }
+
+            setInterval(showNextAlert, 3000); // every 3 sec
+        });
+
+        const zonesData = {
+            1: { title: "Zone 1 - Usage" },
+            2: { title: "Zone 2 - Usage" },
+            3: { title: "Zone 3 - Usage" },
+            4: { title: "Zone 4 - Usage" }
+        };
+
+        const zoneDisplay = document.getElementById("zone-display");
+        let currentZone = 1;
+
+        // Function to generate random demo values
+        function generateDemoValues() {
+            return {
+                usage: Math.floor(Math.random() * 100) + 1,        // 1-100%
+                noWater: Math.floor(Math.random() * 10),          // 0-9
+                notClean: Math.floor(Math.random() * 10),         // 0-9
+                other: Math.floor(Math.random() * 5)              // 0-4
+            };
+        }
+
+        function showZone(zoneId) {
+            // Update data dynamically
+            const data = Object.assign({}, zonesData[zoneId], generateDemoValues());
+
+            // Create zone card dynamically
+            const card = document.createElement("div");
+            card.classList.add("zone-card");
+
+            card.innerHTML = `
+                <h2 class="card-title">${data.title}</h2>
+                <div class="usage-display">
+                    <div class="usage-large">${data.usage}</div>
+                </div>
+                <div class="usage-buttons">
+                    <button class="usage-btn btn-no-water">
+                        <span class="usage-icon">🚱</span>
+                        <span>Wet Waste</span>
+                        <span class="usage-count">${data.noWater}</span>
+                    </button>
+                  
+                    
+                    
+                    <button class="usage-btn btn-other-usage">
+                        <span class="usage-icon">☰</span>
+                        <span>Dry Waste</span>
+                        <span class="usage-count">${data.other}</span>
+                    </button>
+                </div>
+                <div class="text-end">
+                    <a href="usage.html" class="view-details-btn card-view-btn" target="_blank">
+                        View Details →
+                    </a>
+                </div>
+            `;
+
+            // Remove previous card if exists
+            const previousCard = zoneDisplay.querySelector(".zone-card");
+            if (previousCard) {
+                previousCard.classList.remove("active");
+                setTimeout(() => previousCard.remove(), 800);
+            }
+
+            zoneDisplay.appendChild(card);
+
+            // Trigger slide in animation
+            setTimeout(() => card.classList.add("active"), 50);
+        }
+
+        // Start zone animation loop
+        showZone(currentZone);
+        setInterval(() => {
+            currentZone = currentZone < 4 ? currentZone + 1 : 1;
+            showZone(currentZone);
+        }, 5000); // 5 seconds per zone
+
+    </script>
+</body>
+</html>

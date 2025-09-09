@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usage Overview - Detailed View</title>
+<style>
+  *{ 
+    margin:0; 
+    padding:0; 
+    box-sizing:border-box; 
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: black;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .dashboard-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    padding: 20px 30px 40px 30px;
+  }
+  .top-navbar {
+    background: white;
+    color: #2c3e50;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 15px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    margin-bottom: 30px;
+  }
+  .navbar-left, .navbar-right { 
+    display: flex; 
+    align-items: center; 
+    gap: 25px; 
+  }
+  .nav-link { 
+    color:#2c3e50; 
+    font-weight:600; 
+    font-size:16px; 
+    text-decoration:none; 
+    transition:color 0.3s; 
+  }
+  .nav-link:hover { 
+    color:#3b82f6; 
+  }
+
+  .dropdown {
+    position: relative;
+  }
+
+.dropdown-toggle {
+    cursor: pointer;
+  }
+
+.dropdown-menu {
+    display: none;
+    position: absolute;
+    top: 100%; 
+    left: 0;
+    background: white;
+    min-width: 180px;
+    border-radius: 5px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    padding: 5px 0;
+    z-index: 10;
+  }
+
+.dropdown-menu a {
+    display: block;
+    padding: 10px;
+    color: black;
+    text-decoration: none;
+  }
+
+.dropdown-menu a:hover {
+    /* background: #555; */
+    color: blue;
+  }
+
+.dropdown:hover .dropdown-menu {
+    display: block;
+  }
+
+
+  .user-name { 
+    font-size:16px; 
+    font-weight:500; 
+  }
+  .user-icon { 
+    font-size:20px; 
+    color:#2c3e50; 
+    text-decoration:none; 
+    transition:color 0.3s; 
+  }
+  .user-icon:hover { 
+    color:#3b82f6; 
+  }
+  .header { 
+    background:white; 
+    padding:25px 40px; 
+    display:flex; 
+    justify-content:space-between; 
+    align-items:center; 
+    border-bottom:1px solid #e0e0e0; 
+    box-shadow:0 1px 0 rgba(0,0,0,0.08); 
+    margin-bottom:20px; 
+  }
+  .header h1 { 
+    font-size:28px; 
+    font-weight:600; 
+    color:#2c3e50; 
+  }
+
+  /* Top Row - Horizontal Layout */
+  .top-row {
+    display: flex;
+    gap: 30px;
+    margin-bottom: 40px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .overview-slider {
+    width: 480px;
+    height: 180px;
+    border-radius:16px;
+    box-shadow:0 6px 16px rgba(0,0,0,0.08);
+    background:white;
+    position: relative;
+    overflow: hidden;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+  }
+  .overview-slide {
+    position:absolute;
+    top:0; left:100%;
+    width:100%;
+    opacity:0;
+    transition: all 0.8s ease-in-out;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    height:100%;
+    text-align:center;
+  }
+  .overview-slide.active { 
+    left:0; opacity:1; 
+  }
+  .overview-title { 
+    font-size:20px; 
+    font-weight:600; 
+    margin-bottom:6px; 
+  }
+  .overview-value { 
+    font-size:32px; 
+    font-weight:bold; 
+  }
+  .slide-total { 
+    background:#e0f2fe; 
+    color:#075985; 
+  }
+  .slide-occupied { 
+    background:#fee2e2; 
+    color:#991b1b; 
+  }
+  .slide-available { 
+    background:#dcfce7; 
+    color:#166534; 
+  }
+  .slide-maint { 
+    background:#fef9c3; 
+    color:#854d0e; 
+  }
+
+  .chart-card {
+    flex:1;
+    min-width:400px;
+    height:320px;
+    border-radius:16px;
+    box-shadow:0 6px 16px rgba(0,0,0,0.08);
+    background:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+  }
+  canvas { 
+    max-width:100%; 
+    max-height:100%; 
+  }
+
+  .zone-grid { 
+    display:grid; 
+    grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); 
+    gap:20px; 
+    margin-top:20px; 
+  }
+  .zone-card { 
+    background:white; 
+    border-radius:16px; 
+    padding:20px; 
+    box-shadow:0 6px 16px rgba(0,0,0,0.08); 
+    transition: transform 0.2s; 
+  }
+  .zone-card:hover { 
+    transform: translateY(-4px); 
+  }
+  .zone-title { 
+    font-size:20px; 
+    font-weight:bold; 
+    color:#0A0A85; 
+    margin-bottom:15px; 
+    text-align:center; 
+  }
+  .Block-list { 
+    display:grid; 
+    gap:12px; 
+  }
+  .Block-card { 
+    background:#f9fafc; 
+    border-radius:12px; 
+    padding:12px; 
+    border:1px solid #e5e7eb; 
+    display:flex; 
+    justify-content:space-between; 
+    align-items:center; 
+  }
+  .Block-name { 
+    font-weight:600; 
+    color:#333; 
+  }
+  .Block-status { 
+    font-size:14px; 
+    padding:4px 10px; 
+    border-radius:8px; 
+    font-weight:500; 
+  }
+  .status-ok { 
+    background:#dcfce7; 
+    color:#166534; 
+  }
+  .status-alert { 
+    background:#fee2e2; 
+    color:#991b1b; 
+  }
+  .status-maint { 
+    background:#fef9c3; 
+    color:#854d0e; 
+  }
+</style>
+</head>
+<body>
+<!-- <div class="top-navbar">
+  <div class="navbar-left">
+    <a href="dashboard.html" class="nav-link">Dashboard</a>
+    <a href="toilet-bank-overview.html" class="nav-link">Toilet Bank Overview</a>
+    <a href="usage.html" class="nav-link">Usage Overview</a>
+  </div>
+  <div class="navbar-right">
+    <span class="user-name">User</span>
+    <a href="login.html" class="user-icon">👤</a>
+  </div>
+</div> -->
+
+    <!-- Top Navbar -->
+    <div class="top-navbar">
+      <div class="navbar-left">
+          <a href="dashboard.html" class="nav-link">Dashboard-Sanitation </a>
+          <a href="dashboard-waste.html" class="nav-link">Dashboard-Waste Management </a>
+          <div class="dropdown">
+              <a href="#" class="nav-link dropdown-toggle">Sanitation Management ▼</a>
+              <div class="dropdown-menu">
+                  <a href="toilet-bank-overview.html" class="dropdown-item">Toilet Bank Overview</a>
+                  <a href="usage.html" class="dropdown-item">Usage Overview</a>
+              </div>
+          </div>
+          <div class="dropdown">
+              <a href="#" class="nav-link dropdown-toggle">Waste Management ▼</a>
+              <div class="dropdown-menu">
+                  <a href="toilet-bank-overview.html" class="dropdown-item">Waste Bin Bank Overview</a>
+                  <a href="usage.html" class="dropdown-item">Waste Bin Usage Overview</a>
+              </div>
+          </div>
+          
+      </div>
+      <div class="navbar-right">
+          <span class="user-name">Admin</span>
+          <a href="login.html" class="user-icon">👤</a>
+      </div>
+  </div>
+
+<div class="dashboard-container">
+
+  <div class="header">
+    <h1>Usage Overview - Detailed View</h1>
+  </div>
+
+  <!-- Top Row Horizontal -->
+  <div class="top-row">
+    <div class="overview-slider">
+      <div class="overview-slide slide-total active">
+        <div class="overview-title">🚻 Total Blocks</div>
+        <div class="overview-value" id="total-Blocks">16</div>
+      </div>
+      <div class="overview-slide slide-occupied">
+        <div class="overview-title">🚫 Occupied</div>
+        <div class="overview-value" id="occupied">0</div>
+      </div>
+      <div class="overview-slide slide-available">
+        <div class="overview-title">✅ Available</div>
+        <div class="overview-value" id="available">0</div>
+      </div>
+      <div class="overview-slide slide-maint">
+        <div class="overview-title">🛠 Maintenance</div>
+        <div class="overview-value" id="maintenance">0</div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <canvas id="usageChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Zones -->
+  <div class="zone-grid" id="zoneGrid"></div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const zones = [
+  { name: "Zone 1", Blocks: ["1A","1B","1C","1D"] },
+  { name: "Zone 2", Blocks: ["2A","2B","2C","2D"] },
+  { name: "Zone 3", Blocks: ["3A","3B","3C","3D"] },
+  { name: "Zone 4", Blocks: ["4A","4B","4C","4D"] },
+];
+const statuses = ["Available", "Occupied", "Maintenance"];
+function randomStatus() { return statuses[Math.floor(Math.random() * statuses.length)]; }
+
+let chart;
+function renderZones() {
+  const container = document.getElementById("zoneGrid");
+  container.innerHTML = "";
+  let occupied=0, available=0, maint=0, total=0;
+  zones.forEach(zone => {
+    const zoneCard = document.createElement("div");
+    zoneCard.className = "zone-card";
+    zoneCard.innerHTML = `<div class="zone-title">${zone.name}</div>`;
+    const list = document.createElement("div");
+    list.className = "Block-list";
+    zone.Blocks.forEach(r => {
+      const status = randomStatus();
+      total++;
+      if(status==="Occupied") occupied++;
+      if(status==="Available") available++;
+      if(status==="Maintenance") maint++;
+      const item = document.createElement("div");
+      item.className = "Block-card";
+      item.innerHTML = `<div class="Block-name">Block ${r}</div>
+        <div class="Block-status ${status==="Available"?"status-ok":status==="Occupied"?"status-alert":"status-maint"}">${status}</div>`;
+      list.appendChild(item);
+    });
+    zoneCard.appendChild(list);
+    container.appendChild(zoneCard);
+  });
+
+  document.getElementById("total-Blocks").textContent = total;
+  document.getElementById("occupied").textContent = occupied;
+  document.getElementById("available").textContent = available;
+  document.getElementById("maintenance").textContent = maint;
+
+  const percent = total ? Math.round((occupied/total)*100) : 0;
+  if(chart) chart.destroy();
+  const ctx = document.getElementById("usageChart").getContext("2d");
+  chart = new Chart(ctx, {
+    type:"doughnut",
+    data:{ labels:["Occupied","Available","Maintenance"], datasets:[{data:[occupied,available,maint], backgroundColor:["#ef4444","#22c55e","#eab308"], borderWidth:0}] },
+    options:{
+      cutout:"70%",
+      plugins:{
+        legend:{ display:true, position:"bottom", labels:{ boxWidth:20, padding:15, usePointStyle:true } },
+        title:{ display:true, text:`Usage ${percent}%`, font:{ size:18 }, padding:{ bottom:10 } }
+      }
+    }
+  });
+}
+
+renderZones();
+setInterval(renderZones,5000);
+
+const slides = document.querySelectorAll(".overview-slide");
+let current = 0;
+setInterval(() => {
+  slides[current].classList.remove("active");
+  current = (current+1)%slides.length;
+  slides[current].classList.add("active");
+},3000);
+</script>
+</body>
+</html>
